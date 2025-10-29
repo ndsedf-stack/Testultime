@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Planetaire - HYBRID MASTER 51 v4.0 Final</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(180deg, #06070a 0%, #080b12 100%);
+      }
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: #0d111a; }
+      ::-webkit-scrollbar-thumb { background: #f59e0b; border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: #ff8a00; }
+      @media print {
+        body { background: #fff; color: #000; }
+        .no-print { display: none; }
+        .print-container { padding: 0; }
+        .print-card { border: 1px solid #ccc; box-shadow: none; margin-bottom: 1rem; page-break-inside: avoid; }
+        h1, h2, h3 { color: #000 !important; text-shadow: none !important; background: none !important; -webkit-print-color-adjust: exact; }
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "recharts": "https://aistudiocdn.com/recharts@^3.3.0",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/"
+  }
+}
+</script>
+</head>
+  <body class="bg-[#080b12] text-white">
+    <div id="root"></div>
+    <script type="module">
+// --- BUNDLED SCRIPT START (VERSION 4.0 - 100% COMPLIANT) ---
+
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import ReactDOM from 'react-dom/client';
+import { LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from 'recharts';
+
+// ===================================================================================
+//
+//  HYBRID MASTER 51 - CORE PROGRAM ENGINE V4.0
+//
+// ===================================================================================
+
+const MUSCLE_MAPPING = {
+    "Trap Bar Deadlift":    { primary: ["Ischios", "Fessiers", "Dos"], secondary: ["Quadriceps", "Avant-bras"] },
+    "Goblet Squat":         { primary: ["Quadriceps", "Fessiers"], secondary: ["Ischios"] },
+    "Leg Press":            { primary: ["Quadriceps", "Ischios", "Fessiers"], secondary: [] },
+    "Leg Press léger":      { primary: ["Quadriceps"], secondary: ["Ischios", "Fessiers"] },
+    "Lat Pulldown":         { primary: ["Dos"], secondary: ["Biceps", "Avant-bras"] },
+    "Landmine Press":       { primary: ["Épaules"], secondary: ["Pectoraux", "Triceps"] },
+    "Rowing Machine":       { primary: ["Dos"], secondary: ["Biceps", "Épaules post", "Avant-bras"] },
+    "Spider Curl":          { primary: ["Biceps"], secondary: ["Avant-bras"] },
+    "Incline Curl":         { primary: ["Biceps"], secondary: ["Avant-bras"] },
+    "Cable Pushdown":       { primary: ["Triceps"], secondary: [] },
+    "Dumbbell Press":       { primary: ["Pectoraux"], secondary: ["Triceps", "Épaules"] },
+    "Cable Fly":            { primary: ["Pectoraux"], secondary: [] },
+    "Extension Triceps Corde": { primary: ["Triceps"], secondary: [] },
+    "Lateral Raises":       { primary: ["Épaules lat"], secondary: ["Épaules"] },
+    "Face Pull":            { primary: ["Épaules post", "Dos"], secondary: [] },
+    "Overhead Extension":   { primary: ["Triceps"], secondary: [] },
+    "Landmine Row":         { primary: ["Dos"], secondary: ["Biceps", "Avant-bras"] },
+    "Leg Curl":             { primary: ["Ischios"], secondary: [] },
+    "Leg Extension":        { primary: ["Quadriceps"], secondary: [] },
+    "Dumbbell Fly":         { primary: ["Pectoraux"], secondary: ["Épaules"] },
+    "EZ Bar Curl":          { primary: ["Biceps"], secondary: ["Avant-bras"] },
+    "Wrist Curl":           { primary: ["Avant-bras"], secondary: [] },
+    "Hammer Curl":          { primary: ["Biceps", "Avant-bras"], secondary: [] }
+};
+
+const PROGRAM_DEFINITION = {
+  dimanche: {
+    key: 'dimanche', title: "Dimanche - Force & Volume",
+    exercises: [
+      { id: 1, name: "Trap Bar Deadlift", sets: 5, reps: "6-8", rest: 120, startWeight: 75, increment: 5, frequency: 3 },
+      { id: 2, name: "Goblet Squat", sets: 4, reps: "10", rest: 75, startWeight: 25, increment: 2.5, frequency: 2 },
+      { id: 3, name: "Leg Press", sets: 4, reps: "10", rest: 75, startWeight: 110, increment: 10, frequency: 2 },
+      { id: 4, name: "Lat Pulldown", sets: 4, reps: "10", rest: 90, startWeight: 60, increment: 2.5, frequency: 2, supersetWith: 5, note: "Prise large" },
+      { id: 5, name: "Landmine Press", sets: 4, reps: "10", rest: 90, startWeight: 35, increment: 2.5, frequency: 2, supersetWith: 4 },
+      { id: 6, name: "Rowing Machine", sets: 4, reps: "10", rest: 75, startWeight: 50, increment: 2.5, frequency: 2, note: "Prise large" },
+      { id: 7, name: "Biceps Rotation", type: "rotation", sets: 4, reps: "12", rest: 75, supersetWith: 8 },
+      { id: 8, name: "Cable Pushdown", sets: 3, reps: "12", rest: 75, startWeight: 20, increment: 2.5, frequency: 3, supersetWith: 7 },
+    ]
+  },
+  mardi: {
+    key: 'mardi', title: "Mardi - Hypertrophie Pectoraux & Épaules",
+    exercises: [
+      { id: 9, name: "Dumbbell Press", sets: 5, reps: "10", rest: 105, startWeight: 22, increment: 2.5, frequency: 3 },
+      { id: 10, name: "Cable Fly", sets: 4, reps: "12", rest: 60, startWeight: 10, increment: 2.5, frequency: 3, note: "Poulies moyennes" },
+      { id: 11, name: "Leg Press léger", sets: 3, reps: "15", rest: 60, startWeight: 80, increment: 10, frequency: 3 },
+      { id: 12, name: "Extension Triceps Corde", sets: 5, reps: "12", rest: 75, startWeight: 20, increment: 2.5, frequency: 3, supersetWith: 13 },
+      { id: 13, name: "Lateral Raises", sets: 5, reps: "15", rest: 75, startWeight: 8, increment: 2.5, frequency: 4, supersetWith: 12 },
+      { id: 14, name: "Face Pull", sets: 5, reps: "15", rest: 60, startWeight: 20, increment: 2.5, frequency: 3 },
+      { id: 15, name: "Rowing Machine", sets: 4, reps: "12", rest: 75, startWeight: 50, increment: 2.5, frequency: 2, note: "Prise serrée" },
+      { id: 16, name: "Overhead Extension", sets: 4, reps: "12", rest: 60, startWeight: 15, increment: 2.5, frequency: 3, note: "Corde, assis" },
+    ]
+  },
+  vendredi: {
+    key: 'vendredi', title: "Vendredi - Full Body Haut Volume",
+    exercises: [
+      { id: 17, name: "Landmine Row", sets: 5, reps: "10", rest: 105, startWeight: 55, increment: 2.5, frequency: 2 },
+      { id: 18, name: "Leg Curl", sets: 5, reps: "12", rest: 75, startWeight: 40, increment: 5, frequency: 3, supersetWith: 19 },
+      { id: 19, name: "Leg Extension", sets: 4, reps: "15", rest: 75, startWeight: 35, increment: 5, frequency: 3, supersetWith: 18 },
+      { id: 20, name: "Cable Fly", sets: 4, reps: "15", rest: 60, startWeight: 10, increment: 2.5, frequency: 3, supersetWith: 21 },
+      { id: 21, name: "Dumbbell Fly", sets: 4, reps: "12", rest: 60, startWeight: 10, increment: 2.5, frequency: 3, supersetWith: 20 },
+      { id: 22, name: "EZ Bar Curl", sets: 5, reps: "12", rest: 75, startWeight: 25, increment: 2.5, frequency: 3, supersetWith: 23 },
+      { id: 23, name: "Overhead Extension", sets: 3, reps: "12", rest: 75, startWeight: 15, increment: 2.5, frequency: 3, supersetWith: 22 },
+      { id: 24, name: "Lateral Raises", sets: 3, reps: "15", rest: 60, startWeight: 8, increment: 2.5, frequency: 4 },
+      { id: 25, name: "Wrist Curl", sets: 3, reps: "20", rest: 45, startWeight: 30, increment: 2.5, frequency: 4 },
+    ]
+  },
+  maison: {
+    key: 'maison', title: "Maison - Rappel Biceps (Mardi & Jeudi soir)",
+    exercises: [
+      { id: 26, name: "Hammer Curl", sets: 3, reps: "12", rest: 60, startWeight: 12, increment: 2.5, frequency: 3 },
+    ]
+  }
+};
+const BICEPS_ROTATION = [
+    { name: "Incline Curl", startWeight: 12, increment: 2.5, frequency: 3 },
+    { name: "Spider Curl", startWeight: 12, increment: 2.5, frequency: 3 }
+];
+const TECHNIQUES_BY_BLOCK = {
+  1: { name: "Bloc 1: Fondation & Tempo", rpe: "6-7", global: [{ type: 'tempo', value: '3-1-2' }], specific: { "Cable Fly": "Pause 2s bras écartés", "Dumbbell Fly": "Pause 2s bras écartés", "Incline Curl": "Pause 2s bras tendus", "EZ Bar Curl": "Pause 2s bras tendus", "Lateral Raises": "Pause 1s au pic", "Face Pull": "Pause 1s contraction" } },
+  2: { name: "Bloc 2: Surcharge & Rest-Pause", rpe: "7-8", global: [{ type: 'tempo', value: '2-1-2' }], specific: { "Trap Bar Deadlift": "Rest-Pause S5: 6-8 reps → 20s repos → 2-3 reps", "Dumbbell Press": "Rest-Pause S5: 10 reps → 20s repos → 3-4 reps", "Landmine Row": "Rest-Pause S5: 10 reps → 20s repos → 3-4 reps" } },
+  3: { name: "Bloc 3: Surcompensation & Drop-Sets", rpe: "8", global: [], specific: { "Goblet Squat": "Drop-Set S4: -25% poids → max reps", "Leg Press": "Drop-Set S4: -25% poids → max reps", "Lat Pulldown": "Drop-Set S4: -20% poids → max reps", "Dumbbell Press": "Drop-Set S5: -25% poids → max reps", "Cable Fly": "Myo-Reps S4: 15 reps → 5s repos → 5 mini-sets de 5", "Extension Triceps Corde": "Drop-Set S5: -20% poids → max reps", "Lateral Raises": "Drop-Set S5: -25% poids → max reps", "Face Pull": "Myo-Reps S5: 15 reps → 5s repos → 5 mini-sets de 5", "Overhead Extension": "Myo-Reps S4: 12 reps → 5s repos → 4 mini-sets de 4", "Landmine Row": "Drop-Set S5: -20% poids → max reps", "Leg Curl": "Drop-Set S5: -25% poids → max reps", "Leg Extension": "Drop-Set S4: -25% poids → max reps", "Dumbbell Fly": "Drop-Set S4: -25% poids → max reps", "Biceps Rotation": "Myo-Reps S4: 12 reps → 5s repos → 4 mini-sets de 4", "Rowing Machine": "Myo-Reps S4: 12 reps → 5s repos → 4 mini-sets de 4"} },
+  4: { name: "Bloc 4: Intensification Maximale", rpe: "8-9", global: [{ type: 'myoRepsAll', value: "Myo-Reps sur TOUTES les dernières séries d'isolation" }], specific: { "Trap Bar Deadlift": "Cluster S5: 3r → 20s → 2r → 20s → 2r", "Dumbbell Press": "Cluster S5: 4r → 15s → 3r → 15s → 3r", "Landmine Row": "Cluster S5: 4r → 15s → 3r → 15s → 3r", "Leg Press": "Cluster S4: 4r → 20s → 3r → 20s → 3r", "Goblet Squat": "Partials S4: 10 reps complètes → 5 demi-reps (haut)", "Leg Curl": "Partials S5: 12 reps complètes → 6-8 partials (haut)", "Leg Extension": "Partials S4: 15 reps complètes → 10 partials (haut)" } },
+  deload: { name: "Semaine de Deload", rpe: "5-6", global: [{ type: 'tempo', value: '4-1-2' }, {type: 'instruction', value: 'Aucune technique d\'intensification. Charges réduites de 40%.'}], specific: {} }
+};
+const DELOAD_WEEKS = [6, 12, 18, 24, 26];
+const STATE_KEY = 'hm51_v_full_v6_react_v4_final';
+
+// --- Helper Functions ---
+const isDeloadWeek = (week) => DELOAD_WEEKS.includes(week);
+const getCurrentBlock = (week) => {
+  if (isDeloadWeek(week)) return 'deload';
+  if (week <= 5) return 1; if (week <= 11) return 2; if (week <= 17) return 3; return 4;
+};
+const calculateWeight = (ex, week) => {
+  if (!ex.startWeight) return 0;
+  const progressions = Math.floor((week - 1) / ex.frequency);
+  let weight = ex.startWeight + (ex.increment * progressions);
+  if (isDeloadWeek(week)) { weight *= 0.6; }
+  return Math.round(weight * 2) / 2;
+};
+const getBicepsExerciseForWeek = (week) => {
+  const block = getCurrentBlock(week);
+  if (block === 1 || block === 3) return BICEPS_ROTATION[0];
+  return BICEPS_ROTATION[1];
+};
+const generateProgramForWeek = (week) => {
+  const programForWeek = JSON.parse(JSON.stringify(PROGRAM_DEFINITION));
+  Object.values(programForWeek).forEach(session => {
+    session.exercises = session.exercises.map(ex => {
+      let finalEx = { ...ex };
+      if (ex.type === 'rotation' && ex.name === 'Biceps Rotation') {
+        const bicepsEx = getBicepsExerciseForWeek(week);
+        finalEx = { ...finalEx, ...bicepsEx, calculatedWeight: calculateWeight(bicepsEx, week) };
+      } else {
+        finalEx.calculatedWeight = calculateWeight(ex, week);
+      }
+      return finalEx;
+    });
+  });
+  return programForWeek;
+};
+
+// ===================================================================================
+//
+//  REACT COMPONENTS
+//
+// ===================================================================================
+
+const TrophyIcon = () => React.createElement("span", { className: "text-4xl" }, "🏆");
+const CloseIcon = () => React.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", className: "h-6 w-6", fill: "none", viewBox: "0 0 24 24", stroke: "currentColor" }, React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M6 18L18 6M6 6l12 12" }));
+const SkipIcon = () => React.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", className: "h-6 w-6", fill: "none", viewBox: "0 0 24 24", stroke: "currentColor" }, React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M6 18L18 6M6 6l12 12" }));
+const ChevronDownIcon = () => React.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", className: "h-6 w-6 text-slate-400", fill: "none", viewBox: "0 0 24 24", stroke: "currentColor" }, React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M19 9l-7 7-7-7" }));
+const ChevronUpIcon = () => React.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", className: "h-6 w-6 text-slate-400", fill: "none", viewBox: "0 0 24 24", stroke: "currentColor" }, React.createElement("path", { strokeLinecap: "round", strokeLinejoin: "round", strokeWidth: 2, d: "M5 15l7-7 7 7" }));
+
+const Modal = ({ isOpen, onClose, children, title }) => {
+  if (!isOpen) return null;
+  return ReactDOM.createPortal(
+    React.createElement("div", { className: "fixed inset-0 z-50 flex items-center justify-center p-4", "aria-modal": "true" },
+      React.createElement("div", { className: "absolute inset-0 bg-black/70 backdrop-blur-sm", onClick: onClose }),
+      React.createElement("div", { className: "relative z-10 bg-black/80 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl max-w-4xl w-full max-h-[85vh] overflow-hidden flex flex-col" },
+        React.createElement("header", { className: "flex items-center justify-between p-4 border-b border-white/10" },
+          React.createElement("h2", { className: "text-xl font-bold text-amber-400" }, title),
+          React.createElement("button", { onClick: onClose, className: "p-1 rounded-full hover:bg-white/10 text-amber-400 transition-colors" }, React.createElement(CloseIcon, null))
+        ),
+        React.createElement("div", { className: "p-6 overflow-y-auto" }, children)
+      )
+    ), document.body
+  );
+};
+
+const RestTimer = ({ duration, nextExercise, onSkip, onFinish }) => {
+  const [remaining, setRemaining] = useState(duration);
+  useEffect(() => {
+    if (remaining <= 0) { onFinish(); return; }
+    const timer = setInterval(() => setRemaining(prev => prev - 1), 1000);
+    return () => clearInterval(timer);
+  }, [remaining, onFinish]);
+  const radius = 34; const circumference = 2 * Math.PI * radius; const progress = (remaining / duration) * circumference; const minutes = Math.floor(remaining / 60); const seconds = remaining % 60;
+  return React.createElement("div", { className: "fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4 bg-slate-900/80 backdrop-blur-lg border border-white/10 p-3 rounded-2xl shadow-2xl" },
+    React.createElement("div", { className: "relative w-16 h-16" },
+      React.createElement("svg", { className: "w-full h-full", viewBox: "0 0 80 80" },
+        React.createElement("circle", { cx: "40", cy: "40", r: radius, stroke: "rgba(255,255,255,0.1)", strokeWidth: "6", fill: "none" }),
+        React.createElement("circle", { cx: "40", cy: "40", r: radius, stroke: "url(#g1)", strokeWidth: "6", fill: "none", strokeLinecap: "round", className: "transform -rotate-90 origin-center transition-all duration-1000 linear", style: { strokeDasharray: circumference, strokeDashoffset: circumference - progress } }),
+        React.createElement("defs", null, React.createElement("linearGradient", { id: "g1" }, React.createElement("stop", { offset: "0", stopColor: "#F59E0B" }), React.createElement("stop", { offset: "1", stopColor: "#ff8a00" })))
+      ),
+      React.createElement("div", { className: "absolute inset-0 flex items-center justify-center font-extrabold text-xl text-amber-400" }, `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`)
+    ),
+    React.createElement("div", null, React.createElement("div", { className: "font-bold text-white" }, nextExercise), React.createElement("div", { className: "text-sm text-slate-400" }, "Temps restant")),
+    React.createElement("button", { onClick: onSkip, className: "w-11 h-11 flex items-center justify-center rounded-full border-2 border-red-500/30 text-red-500 hover:bg-red-500/20 transition-colors" }, React.createElement(SkipIcon, null))
+  );
+};
+
+const MuscleTag = ({ muscle, type }) => {
+  const styles = { primary: 'bg-amber-500/20 text-amber-400', secondary: 'bg-sky-500/20 text-sky-400' };
+  return React.createElement("span", { className: `px-2 py-1 text-xs font-semibold rounded-md ${styles[type]}` }, muscle);
+};
+
+const SetRow = ({ setIndex, setData, onChange, onCheck }) => {
+  const [isChecked, setIsChecked] = useState(false);
+  const id = `set-${setIndex}-${Math.random()}`;
+  return React.createElement("div", { className: "grid grid-cols-[auto_1fr_1fr_1fr_44px] gap-2 items-center bg-white/5 p-2 rounded-lg" },
+    React.createElement("span", { className: "text-xs text-slate-400 text-center px-2" }, `Série ${setIndex + 1}`),
+    React.createElement("input", { type: "number", step: "0.5", value: setData.w, onChange: (e) => onChange(setIndex, 'w', e.target.value), className: "set-input", placeholder: "KG" }),
+    React.createElement("input", { type: "number", value: setData.r, onChange: (e) => onChange(setIndex, 'r', e.target.value), className: "set-input", placeholder: "REPS" }),
+    React.createElement("input", { type: "number", min:"1", max:"10", value: setData.rpe, onChange: (e) => onChange(setIndex, 'rpe', e.target.value), className: "set-input", placeholder: "RPE" }),
+    React.createElement("div", { className: "flex justify-center" },
+      React.createElement("input", { id: id, type: "checkbox", className: "hidden", checked: isChecked, onChange: (e) => { setIsChecked(e.target.checked); onCheck(e.target.checked); } }),
+      React.createElement("label", { htmlFor: id, className: `w-9 h-9 rounded-full border-2 flex items-center justify-center cursor-pointer transition-all duration-200 ${isChecked ? 'bg-emerald-500 border-emerald-500 scale-105' : 'bg-[#121824] border-white/10'}` }, "✓")
+    )
+  );
+};
+
+const ExerciseCard = ({ exercise, onSavePerformance, onStartRest, technique }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [sets, setSets] = useState([]);
+  const [notes, setNotes] = useState('');
+  const initialReps = typeof exercise.reps === 'number' ? exercise.reps : parseInt(String(exercise.reps).split('-')[0]) || 0;
+
+  useEffect(() => {
+    if (isOpen) {
+      setSets(Array.from({ length: exercise.sets }, () => ({ w: exercise.calculatedWeight, r: initialReps, rpe: '' })));
+    }
+  }, [isOpen, exercise.sets, exercise.calculatedWeight, initialReps]);
+
+  const handleSetChange = (index, field, value) => {
+    const numericValue = (field === 'w') ? parseFloat(value) : parseInt(value, 10);
+    const newSets = [...sets];
+    newSets[index] = { ...newSets[index], [field]: isNaN(numericValue) ? '' : numericValue };
+    setSets(newSets);
+  };
+
+  const handleSave = () => {
+    const validSets = sets.filter(s => s.r > 0 && s.w > 0);
+    if (validSets.length > 0) {
+      onSavePerformance(exercise.name, validSets, notes);
+      setIsOpen(false);
+    } else {
+      alert("Entrez au moins une série valide (poids et reps > 0) pour enregistrer.");
+    }
+  };
+
+  const muscleInfo = MUSCLE_MAPPING[exercise.name] || { primary: [], secondary: [] };
+  const isSuperset = exercise.supersetWith;
+  const cardBorder = isSuperset ? 'border-sky-500/50' : 'border-white/5';
+  
+  return React.createElement("div", { className: `rounded-xl border ${cardBorder} bg-gradient-to-b from-[#0d111a] to-[#121824] overflow-hidden shadow-lg` },
+    React.createElement("header", { className: "flex justify-between items-center p-4 cursor-pointer", onClick: () => setIsOpen(!isOpen) },
+      React.createElement("div", { className: "flex-1" },
+        React.createElement("h3", { className: "font-bold text-amber-400 text-lg flex items-center gap-2" }, 
+          exercise.name,
+          isSuperset && React.createElement("span", {className: "text-xs bg-sky-500/20 text-sky-300 px-2 py-1 rounded-full"}, "SUPERSET")
+        ),
+        React.createElement("p", { className: "text-sm text-slate-400" }, `${exercise.sets} × ${exercise.reps} • ${exercise.rest}s repos • Poids suggéré: ${exercise.calculatedWeight}kg`)
+      ),
+      isOpen ? React.createElement(ChevronUpIcon, null) : React.createElement(ChevronDownIcon, null)
+    ),
+    isOpen && React.createElement("div", { className: "px-4 pb-4 bg-white/5" },
+      React.createElement("div", { className: "py-3 space-y-3" },
+        technique && React.createElement("div", { className: "text-center font-bold text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg py-2 px-3 text-sm" }, `🔥 ${technique}`),
+        exercise.note && React.createElement("div", { className: "text-center font-semibold text-sky-300 bg-sky-500/10 border border-sky-500/20 rounded-lg py-2 px-3 text-sm" }, `📝 ${exercise.note}`),
+        React.createElement("div", { className: "flex gap-2 flex-wrap" },
+          muscleInfo.primary.map(m => React.createElement(MuscleTag, { key: m, muscle: m, type: "primary" })),
+          muscleInfo.secondary.map(m => React.createElement(MuscleTag, { key: m, muscle: m, type: "secondary" }))
+        ),
+        React.createElement("div", { className: "space-y-2" },
+          sets.map((set, i) => React.createElement(SetRow, {
+            key: i, setIndex: i, setData: set, onChange: handleSetChange,
+            onCheck: (isChecked) => {
+              if (isChecked) {
+                const isLast = i === exercise.sets - 1;
+                onStartRest(exercise.rest, isLast ? 'Prochain exercice' : `Repos - ${exercise.name}`);
+              }
+            }
+          }))
+        ),
+        React.createElement("textarea", { value: notes, onChange: e => setNotes(e.target.value), placeholder:"Notes sur la séance (sensation, difficulté...)", className:"set-input w-full mt-2 h-20 text-left p-2"}),
+        React.createElement("div", { className: "flex flex-wrap gap-2 pt-2" },
+          React.createElement("button", { onClick: handleSave, className: "btn-ios bg-sky-600 hover:bg-sky-500 text-white shadow-sky-500/30" }, "💾 Enregistrer la performance")
+        )
+      )
+    )
+  );
+};
+
+const StatsModalContent = ({ history, muscleVolumeData }) => {
+    const [selectedExercise, setSelectedExercise] = useState(Object.keys(history)[0] || null);
+
+    const progressionData = useMemo(() => {
+        if (!selectedExercise || !history[selectedExercise]) return [];
+        const dataByWeek = {};
+        history[selectedExercise].forEach(entry => {
+            const bestSet = entry.sets.reduce((best, current) => (current.w * current.r > best.w * best.r ? current : best), { w: 0, r: 0 });
+            const performance = bestSet.w * bestSet.r;
+            if (!dataByWeek[entry.week] || performance > dataByWeek[entry.week].performance) {
+                dataByWeek[entry.week] = { week: entry.week, performance };
+            }
+        });
+        return Object.values(dataByWeek).sort((a,b) => a.week - b.week);
+    }, [selectedExercise, history]);
+
+    return React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-2 gap-6" },
+        React.createElement("div", { className: "space-y-6" },
+            React.createElement("div", { className:"bg-slate-900/50 border border-white/10 rounded-xl p-4"},
+                React.createElement("h3", { className: "font-bold text-amber-400 mb-2" }, "Progression par Exercice"),
+                React.createElement("select", {
+                    value: selectedExercise || '',
+                    onChange: (e) => setSelectedExercise(e.target.value),
+                    className: "set-input w-full mb-4"
+                }, Object.keys(history).sort().map(ex => React.createElement("option", { key: ex, value: ex }, ex))),
+                progressionData.length > 0 ?
+                React.createElement(ResponsiveContainer, { width: "100%", height: 250 },
+                    React.createElement(LineChart, { data: progressionData },
+                        React.createElement(XAxis, { dataKey: "week", stroke: "#94a3b8", fontSize: 12 }),
+                        React.createElement(YAxis, { stroke: "#94a3b8", fontSize: 12, domain: ['dataMin - 20', 'dataMax + 20'] }),
+                        React.createElement(Tooltip, { contentStyle: { backgroundColor: 'rgba(20, 24, 32, 0.8)', border: '1px solid rgba(255,255,255,0.1)' } }),
+                        React.createElement(Line, { type: "monotone", dataKey: "performance", name: "Perf (Poids x Reps)", stroke: "#f59e0b", strokeWidth: 2 })
+                    )
+                ) : React.createElement("div", {className:"text-center py-10 text-slate-400"}, "Aucune donnée pour cet exercice.")
+            )
+        ),
+        React.createElement("div", { className:"bg-slate-900/50 border border-white/10 rounded-xl p-4" },
+            React.createElement("h3", { className: "font-bold text-amber-400 mb-2" }, "Volume Musculaire Hebdomadaire"),
+            React.createElement(ResponsiveContainer, { width: "100%", height: 350 },
+                 React.createElement(RadarChart, { cx: "50%", cy: "50%", outerRadius: "80%", data: muscleVolumeData },
+                    React.createElement(PolarGrid, { stroke: "#475569" }),
+                    React.createElement(PolarAngleAxis, { dataKey: "muscle", stroke: "#e2e8f0", fontSize: 11 }),
+                    React.createElement(PolarRadiusAxis, { angle: 30, domain: [0, 'dataMax + 5'], stroke: "#94a3b8", fontSize: 10 }),
+                    React.createElement(Radar, { name: "Volume Actuel", dataKey: "volume", stroke: "#f59e0b", fill: "#f59e0b", fillOpacity: 0.7 }),
+                    React.createElement(Radar, { name: "Plage Optimale", dataKey: "optimal", stroke: "#0ea5e9", fill: "#0ea5e9", fillOpacity: 0.3 }),
+                    React.createElement(Legend, { wrapperStyle: { fontSize: "12px" } }),
+                    React.createElement(Tooltip, { wrapperClassName: "!bg-slate-800/80 !border-slate-600 !rounded-lg" })
+                )
+            )
+        )
+    );
+};
+
+
+const defaultState = () => ({ week: 1, hist: {}, customExercises: [] });
+
+const App = () => {
+  const [state, setState] = useState(() => { try { const raw = localStorage.getItem(STATE_KEY); return raw ? JSON.parse(raw) : defaultState(); } catch (e) { return defaultState(); } });
+  const [currentSessionKey, setCurrentSessionKey] = useState(null);
+  const [restTimer, setRestTimer] = useState(null);
+  const [modal, setModal] = useState(null);
+  const [quickMsg, setQuickMsg] = useState(null);
+
+  useEffect(() => { try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) { console.error("Erreur sauvegarde state:", e); } }, [state]);
+  useEffect(() => { if (quickMsg) { const timer = setTimeout(() => setQuickMsg(null), 2800); return () => clearTimeout(timer); } }, [quickMsg]);
+
+  const showQuick = (text, color = 'text-green-400') => setQuickMsg({ text, color });
+
+  const handleWeekChange = (newWeek) => {
+    const week = Math.max(1, Math.min(26, newWeek));
+    setState(prev => ({ ...prev, week }));
+  };
+  
+  const programForCurrentWeek = useMemo(() => generateProgramForWeek(state.week), [state.week]);
+  const currentBlock = useMemo(() => getCurrentBlock(state.week), [state.week]);
+  const techniquesForBlock = TECHNIQUES_BY_BLOCK[currentBlock];
+
+  const handleSavePerformance = (exerciseName, sets, notes) => {
+    const newEntry = { week: state.week, ts: Date.now(), sets, notes };
+    setState(prev => {
+        const newHist = {...prev.hist};
+        if (!newHist[exerciseName]) newHist[exerciseName] = [];
+        newHist[exerciseName].push(newEntry);
+        return {...prev, hist: newHist};
+    });
+    showQuick(`✅ Performance pour ${exerciseName} enregistrée!`);
+  };
+  
+  const handlePrint = () => { window.print(); };
+
+  const handleReset = () => {
+    if (window.confirm('Réinitialiser toutes les données? Cette action est irréversible.')) {
+      localStorage.removeItem(STATE_KEY);
+      setState(defaultState());
+      setCurrentSessionKey(null);
+      showQuick('Application réinitialisée', 'text-red-400');
+    }
+  };
+  
+  const handleExport = () => {
+    let csv = 'Exercise,Week,Set,Reps,Weight,RPE,Date,Notes\n';
+    Object.entries(state.hist).forEach(([ex, arr]) => {
+      (arr || []).forEach(r => {
+        (r.sets || []).forEach((s, idx) => {
+          csv += `"${ex}",${r.week},${idx + 1},${s.r},${s.w},${s.rpe || ''},"${new Date(r.ts).toLocaleString()}","${(r.notes || '').replace(/"/g, '""')}"\n`;
+        });
+      });
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `hm51_export_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(url); showQuick('CSV exporté');
+  };
+  
+  const muscleVolumeData = useMemo(() => {
+    const volumes = { "Quadriceps": {d:0, i:0}, "Ischios": {d:0, i:0}, "Fessiers": {d:0, i:0}, "Dos": {d:0, i:0}, "Pectoraux": {d:0, i:0}, "Épaules post": {d:0, i:0}, "Épaules lat": {d:0, i:0}, "Biceps": {d:0, i:0}, "Triceps": {d:0, i:0}, "Avant-bras": {d:0, i:0}, "Épaules": {d:0, i:0} };
+    Object.values(programForCurrentWeek).forEach(session => {
+        if(session.key === 'maison') return;
+        session.exercises.forEach(ex => {
+            const mapping = MUSCLE_MAPPING[ex.name];
+            if(mapping) {
+                mapping.primary.forEach(m => { if(volumes[m]) volumes[m].d += ex.sets; });
+                mapping.secondary.forEach(m => { if(volumes[m]) volumes[m].i += ex.sets; });
+            }
+        });
+    });
+    const optimalRanges = { "Quadriceps": 21, "Ischios": 17, "Fessiers": 17, "Dos": 21, "Pectoraux": 19, "Épaules post": 12, "Épaules lat": 8, "Biceps": 17, "Triceps": 15, "Avant-bras": 9 };
+    return Object.keys(optimalRanges).map(m => ({ muscle: m, volume: volumes[m].d + volumes[m].i, optimal: optimalRanges[m] }));
+  }, [programForCurrentWeek]);
+
+  const handleOpenStats = () => setModal({ title: "Statistiques & Progression", content: React.createElement(StatsModalContent, { history: state.hist, muscleVolumeData: muscleVolumeData }) });
+
+  const currentSession = currentSessionKey ? programForCurrentWeek[currentSessionKey] : null;
+
+  return React.createElement("div", { className: "max-w-7xl mx-auto p-3 md:p-6 text-slate-200 print-container" },
+    React.createElement("header", { className: "flex items-center gap-4 mb-6 no-print" },
+      React.createElement(TrophyIcon, null),
+      React.createElement("div", null,
+        React.createElement("h1", { className: "text-2xl font-black bg-gradient-to-r from-amber-400 to-orange-500 text-transparent bg-clip-text" }, "HYBRID MASTER 51 — Final Engine"),
+        React.createElement("p", { className: "text-sm text-slate-400" }, "Suivi de progression intelligent et 100% conforme")
+      )
+    ),
+    React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-3 gap-6" },
+      React.createElement("main", { className: "lg:col-span-2 space-y-6" },
+        React.createElement("div", { className: "bg-[#0d111a] p-4 rounded-xl border border-white/5 shadow-lg print-card" },
+            React.createElement("div", { className: "flex justify-between items-center no-print" },
+                React.createElement("div", null,
+                    React.createElement("label", {htmlFor:"week-selector", className:"text-xl font-bold"}, "Semaine "),
+                    React.createElement("input", { id:"week-selector", type:"number", min:"1", max:"26", value: state.week, onChange: e => handleWeekChange(parseInt(e.target.value, 10)), className:"bg-transparent text-amber-400 font-bold w-16 text-xl border-b-2 border-amber-500/50 focus:border-amber-500 outline-none text-center" })
+                ),
+                React.createElement("div", { className: "text-right" },
+                  React.createElement("div", { className: `font-bold ${isDeloadWeek(state.week) ? 'text-sky-400' : 'text-slate-300'}` }, techniquesForBlock.name),
+                  React.createElement("div", { className: "text-xs text-slate-400" }, `RPE Cible: ${techniquesForBlock.rpe}`)
+                )
+            ),
+            isDeloadWeek(state.week) && React.createElement("div", {className: "mt-2 p-2 text-center bg-sky-500/10 border border-sky-500/30 text-sky-300 rounded-lg text-sm font-semibold"}, "SEMAINE DE DELOAD ACTIVE")
+        ),
+        !currentSessionKey ? React.createElement("div", { className: "bg-[#0d111a] p-4 rounded-xl border border-white/5 shadow-lg no-print" },
+          React.createElement("h2", { className: "font-bold text-lg mb-4" }, "Séances disponibles pour la semaine ", state.week),
+          React.createElement("div", { className: "space-y-3" },
+            Object.values(programForCurrentWeek).map(session => React.createElement("button", { key: session.key, onClick: () => setCurrentSessionKey(session.key), className: "w-full text-left p-4 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 text-black font-bold shadow-lg shadow-amber-500/20 hover:scale-105 hover:shadow-xl hover:shadow-amber-500/40 transition-all duration-200" },
+              React.createElement("div", null, session.title),
+              React.createElement("div", { className: "text-sm font-semibold opacity-80" }, `${session.exercises.length} exercices • ${session.exercises.reduce((acc, ex) => acc + ex.sets, 0)} séries`)
+            ))
+          )
+        ) : React.createElement("div", null,
+          React.createElement("div", { className: "flex justify-between items-center mb-4 print-card p-4" },
+            React.createElement("h2", { className: "text-xl font-bold" }, currentSession.title),
+            React.createElement("button", { onClick: () => setCurrentSessionKey(null), className: "btn-ios no-print" }, "← Retour aux séances")
+          ),
+          React.createElement("div", { className: "space-y-4" },
+            currentSession.exercises.map(ex => {
+                const techniqueName = ex.type === 'rotation' ? 'Biceps Rotation' : ex.name;
+                const specificTech = techniquesForBlock.specific[techniqueName] || techniquesForBlock.global.find(g => g.type !== 'tempo')?.value || '';
+                return React.createElement(ExerciseCard, { key: ex.id, exercise: ex, technique: specificTech, onSavePerformance: handleSavePerformance, onStartRest: (duration, nextExercise) => setRestTimer({ duration, nextExercise }) })
+            })
+          )
+        )
+      ),
+      React.createElement("aside", { className: "space-y-6 no-print" },
+        React.createElement("div", { className: "bg-[#0d111a] p-4 rounded-xl border border-white/5 shadow-lg" },
+          React.createElement("h3", { className: "font-bold text-lg" }, "Tableau de bord"),
+          React.createElement("p", { className: `text-sm mt-2 h-5 transition-opacity duration-300 ${quickMsg ? 'opacity-100' : 'opacity-0'}` }, React.createElement("span", { className: quickMsg?.color }, quickMsg?.text)),
+          React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2 mt-3" },
+            React.createElement("button", { onClick: handleOpenStats, className: "btn-dashboard" }, "📊 Statistiques"),
+            React.createElement("button", { onClick: handlePrint, className: "btn-dashboard" }, "🖨️ Imprimer Rapport"),
+            React.createElement("button", { onClick: handleExport, className: "btn-dashboard" }, "💾 Export CSV"),
+            React.createElement("button", { onClick: handleReset, className: "btn-dashboard text-red-400" }, "⚠️ Reset App")
+          )
+        )
+      )
+    ),
+    React.createElement("footer", { className: "text-center mt-8 text-sm text-slate-500 no-print" }, `© ${new Date().getFullYear()} — HYBRID MASTER 51 — Final Engine`),
+    restTimer && React.createElement(RestTimer, { duration: restTimer.duration, nextExercise: restTimer.nextExercise, onFinish: () => { setRestTimer(null); showQuick('⏱️ Repos terminé!', 'text-amber-400'); try { navigator.vibrate([100, 50, 100]); } catch (e) { } }, onSkip: () => setRestTimer(null) }),
+    React.createElement(Modal, { isOpen: !!modal, onClose: () => setModal(null), title: modal?.title || '' }, modal?.content),
+    React.createElement("style", null, `
+      .btn-ios { background: #1e293b; color: white; border: 1px solid rgba(255,255,255,0.1); font-weight: 600; transition: all 0.25s ease; border-radius: 10px; padding: 10px 16px; cursor: pointer; }
+      .btn-ios:hover { background: #334155; }
+      .btn-dashboard { display: flex; justify-content:center; align-items: center; gap: 8px; padding: 8px 12px; background: #121824; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; font-weight: 600; transition: all 0.2s; }
+      .btn-dashboard:hover { background: #1e293b; color: #f59e0b; }
+      .set-input { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); padding: 10px 12px; border-radius: 10px; color: #fff; font-weight: 600; text-align: center; font-size: 14px; transition: all 0.25s; height: 42px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1); -moz-appearance: textfield; }
+      .set-input::-webkit-outer-spin-button, .set-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+      .set-input:focus { outline: none; border-color: #f59e0b; box-shadow: 0 0 10px rgba(245, 158, 11, 0.4), inset 0 2px 4px rgba(0,0,0,0.1); }
+    `)
+  );
+};
+
+// --- Functions for Console Testing ---
+window.isDeloadWeek = isDeloadWeek;
+window.getCurrentBlock = getCurrentBlock;
+window.getBicepsExerciseForWeek = (week) => getBicepsExerciseForWeek(week).name;
+window.calculateWeightForEx = (exName, week) => {
+    const program = generateProgramForWeek(week);
+    let targetEx = null;
+    Object.values(program).forEach(session => {
+        const found = session.exercises.find(ex => ex.name === exName);
+        if(found) targetEx = found;
+    });
+    return targetEx ? targetEx.calculatedWeight : `Exercice "${exName}" non trouvé.`;
+};
+window.calculateMuscleVolume = (muscleName) => {
+    const program = generateProgramForWeek(1); // Use week 1 for base volume calculation
+    let direct = 0;
+    let indirect = 0;
+    Object.values(program).forEach(session => {
+        if(session.key === 'maison') return;
+        session.exercises.forEach(ex => {
+            const mapping = MUSCLE_MAPPING[ex.name];
+            if(mapping) {
+                if(mapping.primary.includes(muscleName)) direct += ex.sets;
+                if(mapping.secondary.includes(muscleName)) indirect += ex.sets;
+            }
+        });
+    });
+    return { direct, indirect, total: direct + indirect };
+};
+window.getWorkoutSeries = (sessionKey) => {
+    const program = generateProgramForWeek(1);
+    const session = program[sessionKey.toLowerCase()];
+    return session ? session.exercises.reduce((acc, ex) => acc + ex.sets, 0) : `Séance "${sessionKey}" non trouvée.`;
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+
+// --- BUNDLED SCRIPT END ---
+    </script>
+  </body>
+</html>
